@@ -5826,6 +5826,10 @@ int restore_device(struct idevicerestore_client_t* client, plist_t build_identit
 		if (err < 0) {
 			logger(LL_ERROR, "Unable to successfully restore device\n");
 			client->flags |= FLAG_QUIT;
+			// FDToolPro: sair preservando err<0. Sem este break, restored_receive() abaixo lia mais uma
+			// mensagem cujo handler sobrescrevia err com 0 => restore_device() retornava 0 (falso sucesso)
+			// mesmo após "device didn't accept BasebandData". FLAG_IGNORE_ERRORS continua (err já foi zerado acima).
+			break;
 		}
 
 		restore_error = restored_receive(restore, &message);
